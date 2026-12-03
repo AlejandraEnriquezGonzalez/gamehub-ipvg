@@ -9,6 +9,7 @@ import { TorneosModule } from './torneos/torneos.module.js';
 import { InscripcionesModule } from './inscripciones/inscripciones.module.js';
 import { PartidosModule } from './partidos/partidos.module.js';
 import { ResultadosModule } from './resultados/resultados.module.js';
+import { AuthModule } from './auth/auth.module.js';
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { ResultadosModule } from './resultados/resultados.module.js';
         database: configService.get<string>('DB_DATABASE'),
         autoLoadEntities: true,
         synchronize: true,
+        logging: ['query', 'error'],
       }),
     }),
 
@@ -36,6 +38,7 @@ import { ResultadosModule } from './resultados/resultados.module.js';
     InscripcionesModule,
     PartidosModule,
     ResultadosModule,
+    AuthModule,
   ],
 })
 export class AppModule {}
