@@ -1,4 +1,3 @@
-
 import {
   Controller,
   Post,
@@ -6,6 +5,7 @@ import {
   Get,
   UseGuards,
   Req,
+  Patch,
 } from '@nestjs/common';
 
 import { UsuariosService } from './usuarios.service.js';
@@ -13,6 +13,7 @@ import { CrearUsuarioDto } from './dto/crear-usuario.dto.js';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { Roles } from '../common/decorators/roles.decorator.js';
 import { RolesGuard } from '../common/guards/roles.guard.js';
+import { ActualizarPerfilDto } from './dto/actualizar-perfil.dto.js';
 
 @Controller('usuarios')
 export class UsuariosController {
@@ -28,7 +29,19 @@ export class UsuariosController {
   @Get('perfil')
   @UseGuards(JwtAuthGuard)
   perfil(@Req() request: any) {
-    return request.user;
+    return this.usuariosService.obtenerPerfil(request.user.sub);
+  }
+
+  @Patch('perfil')
+  @UseGuards(JwtAuthGuard)
+  actualizarPerfil(
+    @Req() request: any,
+    @Body() dto: ActualizarPerfilDto,
+  ) {
+    return this.usuariosService.actualizarPerfil(
+      request.user.sub,
+      dto,
+    );
   }
 
   @Get('solo-admin')
