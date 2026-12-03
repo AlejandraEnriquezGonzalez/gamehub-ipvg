@@ -1,5 +1,8 @@
+
 import { Test, TestingModule } from '@nestjs/testing';
 import { UsuariosController } from './usuarios.controller.js';
+import { UsuariosService } from './usuarios.service.js';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 
 describe('UsuariosController', () => {
   let controller: UsuariosController;
@@ -7,7 +10,16 @@ describe('UsuariosController', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [UsuariosController],
-    }).compile();
+      providers: [
+        {
+          provide: UsuariosService,
+          useValue: {},
+        },
+      ],
+    })
+      .overrideGuard(JwtAuthGuard)
+      .useValue({ canActivate: () => true })
+      .compile();
 
     controller = module.get<UsuariosController>(UsuariosController);
   });
