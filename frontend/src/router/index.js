@@ -3,6 +3,7 @@ import { createRouter, createWebHistory } from 'vue-router';
 import Login from '../views/Login.vue';
 import Registro from '../views/Registro.vue';
 import Equipos from '../views/Equipos.vue';
+import EquipoDetalle from '../views/EquipoDetalle.vue';
 import Torneos from '../views/Torneos.vue';
 import TorneoDetalle from '../views/TorneoDetalle.vue';
 import Calendario from '../views/Calendario.vue';
@@ -14,6 +15,7 @@ const routes = [
   { path: '/login', component: Login },
   { path: '/registro', component: Registro },
   { path: '/equipos', component: Equipos },
+  { path: '/equipos/:id', component: EquipoDetalle },
   { path: '/torneos', component: Torneos },
   { path: '/torneos/:id', component: TorneoDetalle },
   { path: '/calendario', component: Calendario },

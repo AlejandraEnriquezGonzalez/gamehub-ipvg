@@ -115,6 +115,9 @@ onMounted(() => {
           <p>Juego: {{ equipo.juegoPreferido }}</p>
           <p>Capitán: {{ equipo.capitan?.nombre || 'Sin información' }}</p>
           <p>Estado: {{ equipo.estado }}</p>
+          <router-link :to="`/equipos/${equipo.id}`" class="detalle">
+            Ver detalle e integrantes
+          </router-link>
         </article>
       </section>
     </section>
@@ -206,6 +209,13 @@ button:disabled {
 
 .team-card {
   border-left: 4px solid #3985f6;
+}
+
+.detalle {
+  display: inline-block;
+  margin-top: 12px;
+  color: #65a8ff;
+  font-weight: bold;
 }
 
 .error {
