@@ -107,6 +107,9 @@ onMounted(() => {
       </div>
 
       <nav>
+        <button v-if="usuario?.rol === 'admin'" @click="router.push('/admin')">
+          Administración
+        </button>
         <button @click="router.push('/equipos')">Mis equipos</button>
         <button @click="router.push('/calendario')">Calendario</button>
         <button class="secundario" @click="cerrarSesion">Cerrar sesión</button>
