@@ -91,6 +91,7 @@ onMounted(cargarPartidos);
           {{ p.equipoVisitante.nombre }}
         </p>
         <p class="detalle">{{ p.estado.replace('_', ' ') }}</p>
+        <router-link :to="`/partidos/${p.id}`">Ver detalle del partido</router-link>
       </article>
     </template>
   </main>

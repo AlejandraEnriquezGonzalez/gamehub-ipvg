@@ -7,6 +7,7 @@ import EquipoDetalle from '../views/EquipoDetalle.vue';
 import Torneos from '../views/Torneos.vue';
 import TorneoDetalle from '../views/TorneoDetalle.vue';
 import Calendario from '../views/Calendario.vue';
+import PartidoDetalle from '../views/PartidoDetalle.vue';
 import Perfil from '../views/Perfil.vue';
 import Admin from '../views/Admin.vue';
 
@@ -19,6 +20,7 @@ const routes = [
   { path: '/torneos', component: Torneos },
   { path: '/torneos/:id', component: TorneoDetalle },
   { path: '/calendario', component: Calendario },
+  { path: '/partidos/:id', component: PartidoDetalle },
   { path: '/perfil', component: Perfil },
   { path: '/admin', component: Admin, meta: { soloAdmin: true } },
 ];
