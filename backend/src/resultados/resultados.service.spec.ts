@@ -43,7 +43,6 @@ describe('ResultadosService - reglas de negocio', () => {
     partidoId: 1,
     puntajeLocal: 3,
     puntajeVisitante: 1,
-    registradoPorId: 1,
   };
 
   beforeEach(async () => {
@@ -64,11 +63,11 @@ describe('ResultadosService - reglas de negocio', () => {
   });
 
   it('registra el resultado, define al ganador y finaliza el partido', async () => {
-    await service.create(dto);
+    await service.create(dto, 1);
 
     expect(txManager.create).toHaveBeenCalledWith(
       Resultado,
-      expect.objectContaining({ ganador: equipoLocal }),
+      expect.objectContaining({ ganador: equipoLocal, registradoPor: admin }),
     );
     expect(txManager.update).toHaveBeenCalledWith(Partido, 1, {
       estado: 'finalizado',
@@ -76,7 +75,7 @@ describe('ResultadosService - reglas de negocio', () => {
   });
 
   it('gana el visitante cuando tiene más puntos', async () => {
-    await service.create({ ...dto, puntajeLocal: 0, puntajeVisitante: 2 });
+    await service.create({ ...dto, puntajeLocal: 0, puntajeVisitante: 2 }, 1);
 
     expect(txManager.create).toHaveBeenCalledWith(
       Resultado,
@@ -85,7 +84,7 @@ describe('ResultadosService - reglas de negocio', () => {
   });
 
   it('permite empate en liga (ganador null)', async () => {
-    await service.create({ ...dto, puntajeLocal: 1, puntajeVisitante: 1 });
+    await service.create({ ...dto, puntajeLocal: 1, puntajeVisitante: 1 }, 1);
 
     expect(txManager.create).toHaveBeenCalledWith(
       Resultado,
@@ -100,20 +99,20 @@ describe('ResultadosService - reglas de negocio', () => {
     });
 
     await expect(
-      service.create({ ...dto, puntajeLocal: 2, puntajeVisitante: 2 }),
+      service.create({ ...dto, puntajeLocal: 2, puntajeVisitante: 2 }, 1),
     ).rejects.toThrow(BadRequestException);
   });
 
   it('rechaza si quien registra no es administrador', async () => {
     usuariosRepo.findOneBy.mockResolvedValue(estudiante);
 
-    await expect(service.create(dto)).rejects.toThrow(ForbiddenException);
+    await expect(service.create(dto, 2)).rejects.toThrow(ForbiddenException);
   });
 
   it('rechaza si el partido no existe', async () => {
     partidosRepo.findOne.mockResolvedValue(null);
 
-    await expect(service.create(dto)).rejects.toThrow(NotFoundException);
+    await expect(service.create(dto, 1)).rejects.toThrow(NotFoundException);
   });
 
   it('rechaza si el partido ya tiene resultado', async () => {
@@ -122,6 +121,6 @@ describe('ResultadosService - reglas de negocio', () => {
       resultado: { id: 5 },
     });
 
-    await expect(service.create(dto)).rejects.toThrow(ConflictException);
+    await expect(service.create(dto, 1)).rejects.toThrow(ConflictException);
   });
 });

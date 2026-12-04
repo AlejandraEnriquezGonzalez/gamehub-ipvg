@@ -27,15 +27,12 @@ export class ResultadosService {
     private readonly usuariosRepository: Repository<Usuario>,
   ) {}
 
-  async create(dto: CreateResultadoDto): Promise<Resultado> {
+  async create(dto: CreateResultadoDto, adminId: number): Promise<Resultado> {
     // Regla: solo el administrador registra resultados oficiales
-    const usuario = await this.usuariosRepository.findOneBy({
-      id: dto.registradoPorId,
-    });
+    // (se revisa en la base por si su rol cambió después de iniciar sesión)
+    const usuario = await this.usuariosRepository.findOneBy({ id: adminId });
     if (!usuario) {
-      throw new NotFoundException(
-        `El usuario con id ${dto.registradoPorId} no existe`,
-      );
+      throw new NotFoundException(`El usuario con id ${adminId} no existe`);
     }
     if (usuario.rol !== RolUsuario.ADMIN) {
       throw new ForbiddenException(
@@ -101,7 +98,6 @@ export class ResultadosService {
       relations: {
         partido: { torneo: true, equipoLocal: true, equipoVisitante: true },
         ganador: true,
-        registradoPor: true,
       },
       order: { id: 'DESC' },
     });
@@ -113,7 +109,6 @@ export class ResultadosService {
       relations: {
         partido: { torneo: true, equipoLocal: true, equipoVisitante: true },
         ganador: true,
-        registradoPor: true,
       },
     });
     if (!resultado) {
