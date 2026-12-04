@@ -1,93 +1,87 @@
 <script setup>
-import { ref, reactive, onMounted } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { apiFetch } from '../services/api';
+import TorneoCard from '../components/TorneoCard.vue';
 
 const router = useRouter();
+const usuario = JSON.parse(localStorage.getItem('usuario') || 'null');
 
 const torneos = ref([]);
 const equipos = ref([]);
-const equiposSeleccionados = reactive({});
-const usuario = JSON.parse(localStorage.getItem('usuario') || 'null');
-
-const busqueda = ref('');
-const estadoFiltro = ref('');
-const modalidadFiltro = ref('');
+const filtros = ref({ busqueda: '', videojuego: '', estado: '', modalidad: '' });
 
 const cargando = ref(false);
+const errorCarga = ref('');
 const mensaje = ref('');
-const error = ref('');
-const inscribiendo = ref({});
+const errorAccion = ref('');
+const torneoEnviando = ref(null);
+
+// Opciones del filtro, sacadas de los torneos existentes
+const videojuegos = computed(() =>
+  [...new Set(torneos.value.map((t) => t.videojuego))].sort(),
+);
+
+// Búsqueda y filtros se combinan entre sí
+const torneosFiltrados = computed(() => {
+  const { busqueda, videojuego, estado, modalidad } = filtros.value;
+  const texto = busqueda.trim().toLowerCase();
+
+  return torneos.value.filter(
+    (t) =>
+      (t.nombre.toLowerCase().includes(texto) ||
+        t.videojuego.toLowerCase().includes(texto)) &&
+      (!videojuego || t.videojuego === videojuego) &&
+      (!estado || t.estado === estado) &&
+      (!modalidad || t.modalidad === modalidad),
+  );
+});
+
+const hayFiltros = computed(() => Object.values(filtros.value).some(Boolean));
+
+function limpiarFiltros() {
+  filtros.value = { busqueda: '', videojuego: '', estado: '', modalidad: '' };
+}
 
 async function cargarDatos() {
   cargando.value = true;
-  error.value = '';
+  errorCarga.value = '';
 
   try {
-    if (!localStorage.getItem('token') || !usuario) {
-      router.push('/login');
-      return;
-    }
-
     const [listaTorneos, listaEquipos] = await Promise.all([
       apiFetch('/torneos'),
       apiFetch('/equipos'),
     ]);
 
     torneos.value = listaTorneos;
-
+    // Solo los equipos activos donde el usuario es capitán
     equipos.value = listaEquipos.filter(
-      (equipo) => equipo.capitan?.id === usuario.id &&
-        equipo.estado === 'activo'
+      (e) => e.capitan?.id === usuario.id && e.estado === 'activo',
     );
   } catch (err) {
-    error.value = err.message;
+    errorCarga.value = err.message;
   } finally {
     cargando.value = false;
   }
 }
 
-async function inscribirse(torneoId, equipoId) {
-  if (inscribiendo.value[torneoId]) return;
-
+async function inscribir({ torneoId, equipoId }) {
   mensaje.value = '';
-  error.value = '';
-  inscribiendo.value[torneoId] = true;
+  errorAccion.value = '';
+  torneoEnviando.value = torneoId;
 
   try {
     await apiFetch('/inscripciones', {
       method: 'POST',
-      body: JSON.stringify({
-        torneoId,
-        equipoId,
-      }),
+      body: JSON.stringify({ torneoId, equipoId }),
     });
-
-    mensaje.value = '¡Solicitud de inscripción enviada! Está pendiente de aprobación.';
+    mensaje.value = 'Solicitud enviada. Queda pendiente de aprobación.';
   } catch (err) {
-    error.value = err.message;
+    errorAccion.value = err.message;
   } finally {
-    inscribiendo.value[torneoId] = false;
+    torneoEnviando.value = null;
   }
 }
-
-const torneosFiltrados = () => {
-  return torneos.value.filter((torneo) => {
-    const texto = busqueda.value.toLowerCase();
-
-    const coincideTexto =
-      torneo.nombre.toLowerCase().includes(texto) ||
-      torneo.videojuego.toLowerCase().includes(texto);
-
-    const coincideEstado =
-      !estadoFiltro.value || torneo.estado === estadoFiltro.value;
-
-    const coincideModalidad =
-      !modalidadFiltro.value || torneo.modalidad === modalidadFiltro.value;
-
-    return coincideTexto && coincideEstado && coincideModalidad;
-  });
-};
 
 function cerrarSesion() {
   localStorage.removeItem('token');
@@ -95,7 +89,13 @@ function cerrarSesion() {
   router.push('/login');
 }
 
-onMounted(cargarDatos);
+onMounted(() => {
+  if (!localStorage.getItem('token') || !usuario) {
+    router.push('/login');
+    return;
+  }
+  cargarDatos();
+});
 </script>
 
 <template>
@@ -108,21 +108,25 @@ onMounted(cargarDatos);
 
       <nav>
         <button @click="router.push('/equipos')">Mis equipos</button>
-        <button class="salir" @click="cerrarSesion">Cerrar sesión</button>
+        <button @click="router.push('/calendario')">Calendario</button>
+        <button class="secundario" @click="cerrarSesion">Cerrar sesión</button>
       </nav>
     </header>
 
     <section class="contenido">
       <h2>Catálogo de torneos</h2>
-      <p class="subtitulo">Encuentra tu próximo desafío.</p>
 
       <div class="filtros">
-        <input
-          v-model="busqueda"
-          placeholder="Buscar torneo o videojuego..."
-        />
+        <input v-model="filtros.busqueda" placeholder="Buscar torneo o videojuego..." />
 
-        <select v-model="estadoFiltro">
+        <select v-model="filtros.videojuego">
+          <option value="">Todos los videojuegos</option>
+          <option v-for="juego in videojuegos" :key="juego" :value="juego">
+            {{ juego }}
+          </option>
+        </select>
+
+        <select v-model="filtros.estado">
           <option value="">Todos los estados</option>
           <option value="proximo">Próximo</option>
           <option value="en_curso">En curso</option>
@@ -130,84 +134,44 @@ onMounted(cargarDatos);
           <option value="cancelado">Cancelado</option>
         </select>
 
-        <select v-model="modalidadFiltro">
+        <select v-model="filtros.modalidad">
           <option value="">Todas las modalidades</option>
           <option value="eliminacion_directa">Eliminación directa</option>
           <option value="liga">Liga</option>
         </select>
+
+        <button v-show="hayFiltros" class="secundario" @click="limpiarFiltros">
+          Limpiar filtros
+        </button>
       </div>
 
       <p v-if="mensaje" class="mensaje">{{ mensaje }}</p>
-      <p v-if="error" class="error">{{ error }}</p>
+      <p v-if="errorAccion" class="error">{{ errorAccion }}</p>
+
       <p v-if="cargando">Cargando torneos...</p>
 
-      <div v-else-if="torneosFiltrados().length" class="lista">
-        <article
-          v-for="torneo in torneosFiltrados()"
-          :key="torneo.id"
-          class="tarjeta"
-        >
-          <div class="tarjeta-superior">
-            <span class="juego">{{ torneo.videojuego }}</span>
-            <span class="estado">{{ torneo.estado.replace('_', ' ') }}</span>
-          </div>
-
-          <h3>{{ torneo.nombre }}</h3>
-
-          <p>
-            <strong>Modalidad:</strong>
-            {{ torneo.modalidad.replace('_', ' ') }}
-          </p>
-
-          <p>
-            <strong>Inicio:</strong>
-            {{ new Date(torneo.fechaInicio).toLocaleString('es-CL') }}
-          </p>
-
-          <p>
-            <strong>Cierre de inscripción:</strong>
-            {{ new Date(torneo.cierreInscripcion).toLocaleString('es-CL') }}
-          </p>
-
-          <p><strong>Cupo máximo:</strong> {{ torneo.cupoMaximo }} equipos</p>
-
-          <div v-if="torneo.estado === 'proximo'">
-            <label>Selecciona tu equipo:</label>
-
-            <label>Selecciona tu equipo:</label>
-
-                <select v-model.number="equiposSeleccionados[torneo.id]">
-                <option :value="undefined">Seleccionar equipo</option>
-                <option
-                    v-for="equipo in equipos"
-                    :key="equipo.id"
-                    :value="equipo.id"
-                >
-                    {{ equipo.nombre }}
-                </option>
-                </select>
-
-                <button
-                class="inscribir"
-                :disabled="!equiposSeleccionados[torneo.id] || inscribiendo[torneo.id]"
-                @click="inscribirse(torneo.id, equiposSeleccionados[torneo.id])"
-                >
-                {{ inscribiendo[torneo.id] ? 'Enviando...' : 'Inscribir equipo' }}
-                </button>
-          </div>
-
-          <p v-else class="no-disponible">
-            Este torneo no está recibiendo inscripciones.
-          </p>
-        </article>
+      <div v-else-if="errorCarga">
+        <p class="error">{{ errorCarga }}</p>
+        <button class="secundario" @click="cargarDatos">Reintentar</button>
       </div>
 
-      <p v-else-if="!cargando" class="vacio">
+      <p v-else-if="!torneosFiltrados.length" class="vacio">
         No se encontraron torneos.
       </p>
 
-      <p v-if="equipos.length === 0 && !cargando" class="subtitulo">
-        No tienes equipos activos disponibles. Puedes crear uno en Mis equipos.
+      <div v-else class="lista">
+        <TorneoCard
+          v-for="torneo in torneosFiltrados"
+          :key="torneo.id"
+          :torneo="torneo"
+          :equipos="equipos"
+          :enviando="torneoEnviando === torneo.id"
+          @inscribir="inscribir"
+        />
+      </div>
+
+      <p v-if="!cargando && !errorCarga && !equipos.length" class="vacio">
+        Para inscribirte necesitas ser capitán de un equipo activo.
       </p>
     </section>
   </main>
@@ -230,22 +194,28 @@ onMounted(cargarDatos);
   gap: 20px;
 }
 
-.encabezado h1 {
+h1 {
   margin: 0;
   font-size: 28px;
+  color: #f8fafc;
 }
 
-.encabezado h1 span {
+h1 span {
   color: #38bdf8;
 }
 
+h2 {
+  color: #f8fafc;
+}
+
 .encabezado p,
-.subtitulo {
+.vacio {
   color: #94a3b8;
 }
 
 nav {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
@@ -257,7 +227,7 @@ button {
   font-weight: bold;
 }
 
-.salir {
+.secundario {
   background: #334155;
   color: white;
 }
@@ -270,9 +240,9 @@ button {
 
 .filtros {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   margin: 25px 0;
-  flex-wrap: wrap;
 }
 
 input,
@@ -295,65 +265,6 @@ select {
   gap: 20px;
 }
 
-.tarjeta {
-  background: #17243a;
-  border: 1px solid #334155;
-  border-radius: 14px;
-  padding: 22px;
-}
-
-.tarjeta h3 {
-  font-size: 21px;
-  margin: 18px 0;
-}
-
-.tarjeta p {
-  color: #cbd5e1;
-  line-height: 1.5;
-}
-
-.tarjeta-superior {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.juego {
-  color: #38bdf8;
-  font-weight: bold;
-}
-
-.estado {
-  color: #86efac;
-  text-transform: capitalize;
-}
-
-.tarjeta label {
-  display: block;
-  margin: 18px 0 8px;
-}
-
-.tarjeta select {
-  width: 100%;
-}
-
-.inscribir {
-  width: 100%;
-  margin-top: 12px;
-  background: #0284c7;
-  color: white;
-}
-
-.inscribir:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.no-disponible,
-.vacio {
-  color: #94a3b8;
-}
-
 .mensaje {
   color: #86efac;
 }
@@ -363,17 +274,10 @@ select {
 }
 
 @media (max-width: 650px) {
-  .encabezado {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  nav {
-    flex-wrap: wrap;
-  }
-
+  .encabezado,
   .filtros {
     flex-direction: column;
+    align-items: stretch;
   }
 }
 </style>
