@@ -16,6 +16,34 @@
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
 --
+-- Table structure for table `equipo_integrantes`
+--
+
+DROP TABLE IF EXISTS `equipo_integrantes`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `equipo_integrantes` (
+  `equipoId` int NOT NULL,
+  `usuarioId` int NOT NULL,
+  PRIMARY KEY (`equipoId`,`usuarioId`),
+  KEY `IDX_231744b2a0c3a53e62fab92dbc` (`equipoId`),
+  KEY `IDX_80b30505bf31cab3de9c0c79af` (`usuarioId`),
+  CONSTRAINT `FK_231744b2a0c3a53e62fab92dbcd` FOREIGN KEY (`equipoId`) REFERENCES `equipos` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `FK_80b30505bf31cab3de9c0c79afa` FOREIGN KEY (`usuarioId`) REFERENCES `usuarios` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `equipo_integrantes`
+--
+
+LOCK TABLES `equipo_integrantes` WRITE;
+/*!40000 ALTER TABLE `equipo_integrantes` DISABLE KEYS */;
+INSERT INTO `equipo_integrantes` VALUES (2,2);
+/*!40000 ALTER TABLE `equipo_integrantes` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
 -- Table structure for table `equipos`
 --
 
@@ -215,4 +243,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-04  2:03:51
+-- Dump completed on 2026-12-04  2:27:53

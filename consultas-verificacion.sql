@@ -36,3 +36,9 @@ SELECT torneoId, equipoId, COUNT(*) AS veces
 FROM inscripciones
 GROUP BY torneoId, equipoId
 HAVING COUNT(*) > 1;
+
+-- Integrantes por equipo
+SELECT e.nombre AS equipo, u.alias, u.nombre AS integrante
+FROM equipo_integrantes ei
+JOIN equipos e ON e.id = ei.equipoId
+JOIN usuarios u ON u.id = ei.usuarioId;
