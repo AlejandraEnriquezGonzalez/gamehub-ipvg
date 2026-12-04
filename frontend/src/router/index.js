@@ -7,6 +7,7 @@ import Equipos from '../views/Equipos.vue';
 import Torneos from '../views/Torneos.vue';
 import Calendario from '../views/Calendario.vue';
 import Perfil from '../views/Perfil.vue';
+import TorneoDetalle from '../views/TorneoDetalle.vue';
 
 const routes = [
   {
@@ -28,6 +29,10 @@ const routes = [
   {
     path: '/torneos',
     component: Torneos,
+  },
+  {
+    path: '/torneos/:id',
+    component: TorneoDetalle,
   },
   {
     path: '/calendario',

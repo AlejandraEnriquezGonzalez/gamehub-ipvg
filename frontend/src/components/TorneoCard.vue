@@ -45,6 +45,10 @@ function inscribir() {
     <p><strong>Cierre de inscripción:</strong> {{ fecha(torneo.cierreInscripcion) }}</p>
     <p><strong>Cupo máximo:</strong> {{ torneo.cupoMaximo }} equipos</p>
 
+    <router-link :to="`/torneos/${torneo.id}`" class="detalle">
+      Ver detalle y ranking
+    </router-link>
+
     <div v-if="aceptaInscripciones && equipos.length">
       <label>Selecciona tu equipo:</label>
       <select v-model="equipoId">
@@ -133,5 +137,12 @@ button:disabled {
 
 .no-disponible {
   margin-top: 12px;
+}
+
+.detalle {
+  display: inline-block;
+  margin-top: 14px;
+  color: #38bdf8;
+  font-weight: bold;
 }
 </style>
