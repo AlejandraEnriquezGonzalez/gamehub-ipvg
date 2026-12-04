@@ -26,9 +26,14 @@ const router = createRouter({
   routes,
 });
 
-// Solo un administrador entra a /admin (el backend también lo verifica)
+const rutasPublicas = ['/login', '/registro'];
+
+// Sin sesión solo se puede entrar al login y al registro
 router.beforeEach((to) => {
+  const token = localStorage.getItem('token');
   const usuario = JSON.parse(localStorage.getItem('usuario') || 'null');
+
+  if (!rutasPublicas.includes(to.path) && !token) return '/login';
   if (to.meta.soloAdmin && usuario?.rol !== 'admin') return '/torneos';
 });
 
