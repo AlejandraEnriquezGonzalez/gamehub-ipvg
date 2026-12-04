@@ -1,11 +1,12 @@
-
 import {
   Entity,
   PrimaryGeneratedColumn,
   Column,
   ManyToOne,
+  ManyToMany,
   OneToMany,
   JoinColumn,
+  JoinTable,
 } from 'typeorm';
 
 import { Usuario } from '../../usuarios/entities/usuario.entity.js';
@@ -27,6 +28,15 @@ export class Equipo {
   @ManyToOne(() => Usuario)
   @JoinColumn({ name: 'capitanId' })
   capitan: Usuario;
+
+  // Un equipo tiene varios integrantes y un usuario puede estar en varios
+  @ManyToMany(() => Usuario)
+  @JoinTable({
+    name: 'equipo_integrantes',
+    joinColumn: { name: 'equipoId' },
+    inverseJoinColumn: { name: 'usuarioId' },
+  })
+  integrantes: Usuario[];
 
   @Column({ type: 'varchar', length: 100 })
   juegoPreferido: string;
