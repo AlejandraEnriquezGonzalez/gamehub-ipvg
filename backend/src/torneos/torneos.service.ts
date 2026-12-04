@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -18,14 +19,27 @@ export class TorneosService {
   ) {}
 
     async create(dto: CreateTorneoDto): Promise<Torneo> {
-    this.validarFechas(dto.fechaInicio, dto.cierreInscripcion);
-    const torneo = this.torneosRepository.create({
-      ...dto,
-      fechaInicio: new Date(dto.fechaInicio),
-      cierreInscripcion: new Date(dto.cierreInscripcion),
-    });
-    return this.torneosRepository.save(torneo);
+  const existente = await this.torneosRepository.findOneBy({
+    nombre: dto.nombre.trim(),
+  });
+
+  if (existente) {
+    throw new ConflictException(
+      'Ya existe un torneo con ese nombre',
+    );
   }
+
+  this.validarFechas(dto.fechaInicio, dto.cierreInscripcion);
+
+  const torneo = this.torneosRepository.create({
+    ...dto,
+    nombre: dto.nombre.trim(),
+    fechaInicio: new Date(dto.fechaInicio),
+    cierreInscripcion: new Date(dto.cierreInscripcion),
+  });
+
+  return this.torneosRepository.save(torneo);
+}
   // Búsqueda por texto + filtros combinables (videojuego, estado, modalidad)
   findAll(filtros: FiltroTorneosDto): Promise<Torneo[]> {
     const query = this.torneosRepository.createQueryBuilder('torneo');
