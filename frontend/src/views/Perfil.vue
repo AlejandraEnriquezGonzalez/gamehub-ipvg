@@ -1,9 +1,6 @@
 <script setup>
 import { ref, onMounted } from 'vue';
-import { useRouter } from 'vue-router';
 import { apiFetch } from '../services/api';
-
-const router = useRouter();
 
 const usuario = ref({
   nombre: '',
@@ -67,12 +64,6 @@ async function guardarPerfil() {
   }
 }
 
-function cerrarSesion() {
-  localStorage.removeItem('token');
-  localStorage.removeItem('usuario');
-  router.push('/login');
-}
-
 onMounted(cargarPerfil);
 </script>
 
@@ -109,14 +100,6 @@ onMounted(cargarPerfil);
           {{ guardando ? 'Guardando...' : 'Guardar cambios' }}
         </button>
       </form>
-
-      <button class="secundario" @click="router.push('/equipos')">
-        Volver a mis equipos
-      </button>
-
-      <button class="salir" @click="cerrarSesion">
-        Cerrar sesión
-      </button>
     </section>
   </main>
 </template>
@@ -183,18 +166,6 @@ button {
 button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
-}
-
-.secundario {
-  width: 100%;
-  margin-top: 18px;
-  background: #334155;
-}
-
-.salir {
-  width: 100%;
-  margin-top: 10px;
-  background: #991b1b;
 }
 
 .exito {

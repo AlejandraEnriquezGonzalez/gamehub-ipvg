@@ -49,12 +49,6 @@ async function crearEquipo() {
   }
 }
 
-function cerrarSesion() {
-  localStorage.removeItem('token');
-  localStorage.removeItem('usuario');
-  router.push('/login');
-}
-
 onMounted(() => {
   if (!localStorage.getItem('token') || !usuario) {
     router.push('/login');
@@ -68,20 +62,8 @@ onMounted(() => {
 <template>
   <main class="dashboard">
     <header>
-      <div>
-        <h1>GAMEHUB <span>IPVG</span></h1>
-        <p>Bienvenido, {{ usuario?.nombre }}</p>
-      </div>
-
-      <div class="acciones">
-        <button class="perfil-btn" @click="router.push('/perfil')">
-            Mi perfil
-        </button>
-
-        <button class="logout" @click="cerrarSesion">
-            Cerrar sesión
-        </button>
-    </div>
+      <h1>GAMEHUB <span>IPVG</span></h1>
+      <p>Bienvenido, {{ usuario?.nombre }}</p>
     </header>
 
     <section class="content">
@@ -128,11 +110,7 @@ onMounted(() => {
           Todavía no hay equipos registrados.
         </div>
 
-        <article
-          v-for="equipo in equipos"
-          :key="equipo.id"
-          class="team-card"
-        >
+        <article v-for="equipo in equipos" :key="equipo.id" class="team-card">
           <h3>{{ equipo.nombre }}</h3>
           <p>Juego: {{ equipo.juegoPreferido }}</p>
           <p>Capitán: {{ equipo.capitan?.nombre || 'Sin información' }}</p>
@@ -153,9 +131,6 @@ onMounted(() => {
 header {
   padding: 20px 7%;
   background: #1c2440;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
 }
 
 header h1 {
@@ -189,8 +164,11 @@ header p {
   margin-top: 20px;
 }
 
+/* margin auto a los lados centra el formulario */
 .form-card {
   max-width: 500px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 form {
@@ -222,10 +200,6 @@ button:disabled {
   opacity: 0.6;
 }
 
-.logout {
-  background: #d94d5c;
-}
-
 .teams {
   margin-top: 35px;
 }
@@ -245,29 +219,5 @@ button:disabled {
 .empty {
   color: #aab6d3;
   padding: 20px;
-}
-.acciones {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.perfil-btn {
-  background: #3985f6;
-}
-
-.logout {
-  background: #d94d5c;
-}
-
-@media (max-width: 500px) {
-  header {
-    flex-wrap: wrap;
-    gap: 12px;
-  }
-
-  .acciones {
-    width: 100%;
-  }
 }
 </style>
