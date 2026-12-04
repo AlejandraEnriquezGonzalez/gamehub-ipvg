@@ -83,12 +83,6 @@ async function inscribir({ torneoId, equipoId }) {
   }
 }
 
-function cerrarSesion() {
-  localStorage.removeItem('token');
-  localStorage.removeItem('usuario');
-  router.push('/login');
-}
-
 onMounted(() => {
   if (!localStorage.getItem('token') || !usuario) {
     router.push('/login');
@@ -101,19 +95,8 @@ onMounted(() => {
 <template>
   <main class="pagina">
     <header class="encabezado">
-      <div>
-        <h1>GameHub <span>IPVG</span></h1>
-        <p>Explora y participa en torneos de videojuegos</p>
-      </div>
-
-      <nav>
-        <button v-if="usuario?.rol === 'admin'" @click="router.push('/admin')">
-          Administración
-        </button>
-        <button @click="router.push('/equipos')">Mis equipos</button>
-        <button @click="router.push('/calendario')">Calendario</button>
-        <button class="secundario" @click="cerrarSesion">Cerrar sesión</button>
-      </nav>
+      <h1>GameHub <span>IPVG</span></h1>
+      <p>Explora y participa en torneos de videojuegos</p>
     </header>
 
     <section class="contenido">
@@ -185,16 +168,11 @@ onMounted(() => {
   min-height: 100vh;
   background: #0b1120;
   color: #f8fafc;
-  font-family: Arial, sans-serif;
 }
 
 .encabezado {
   padding: 25px 7%;
   background: #111c32;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
 }
 
 h1 {
@@ -207,32 +185,13 @@ h1 span {
   color: #38bdf8;
 }
 
-h2 {
-  color: #f8fafc;
-}
-
 .encabezado p,
 .vacio {
   color: #94a3b8;
 }
 
-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-button {
-  padding: 11px 16px;
-  border: 0;
-  border-radius: 8px;
-  cursor: pointer;
-  font-weight: bold;
-}
-
-.secundario {
-  background: #334155;
-  color: white;
+.vacio {
+  margin-top: 20px;
 }
 
 .contenido {
@@ -262,6 +221,16 @@ select {
   min-width: 220px;
 }
 
+.secundario {
+  padding: 11px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #334155;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
 .lista {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -277,7 +246,6 @@ select {
 }
 
 @media (max-width: 650px) {
-  .encabezado,
   .filtros {
     flex-direction: column;
     align-items: stretch;
