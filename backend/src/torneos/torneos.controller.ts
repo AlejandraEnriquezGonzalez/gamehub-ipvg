@@ -10,6 +10,7 @@ import {
   Query,
 } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { SoloAdmin } from '../common/decorators/solo-admin.decorator.js';
 import { CreateTorneoDto } from './dto/create-torneo.dto.js';
 import { FiltroTorneosDto } from './dto/filtro-torneos.dto.js';
 import { UpdateTorneoDto } from './dto/update-torneo.dto.js';
@@ -21,6 +22,7 @@ export class TorneosController {
   constructor(private readonly torneosService: TorneosService) {}
 
   @Post()
+  @SoloAdmin()
   @ApiOperation({ summary: 'Crear torneo (Administrador)' })
   @ApiResponse({ status: 201, description: 'Torneo creado' })
   @ApiResponse({ status: 400, description: 'Datos inválidos' })
@@ -42,12 +44,14 @@ export class TorneosController {
   }
 
   @Patch(':id')
+  @SoloAdmin()
   @ApiOperation({ summary: 'Actualizar torneo (Administrador)' })
   update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateTorneoDto) {
     return this.torneosService.update(id, dto);
   }
 
   @Delete(':id')
+  @SoloAdmin()
   @ApiOperation({ summary: 'Eliminar torneo (Administrador)' })
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.torneosService.remove(id);

@@ -8,8 +8,16 @@ import {
   Patch,
   Post,
   Query,
+  UseGuards,
 } from '@nestjs/common';
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
+import { SoloAdmin } from '../common/decorators/solo-admin.decorator.js';
 import { CreateInscripcionDto } from './dto/create-inscripcion.dto.js';
 import { FiltroInscripcionesDto } from './dto/filtro-inscripciones.dto.js';
 import { UpdateEstadoInscripcionDto } from './dto/update-estado-inscripcion.dto.js';
@@ -21,6 +29,8 @@ export class InscripcionesController {
   constructor(private readonly inscripcionesService: InscripcionesService) {}
 
   @Post()
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Inscribir un equipo en un torneo' })
   @ApiResponse({ status: 201, description: 'Inscripción creada (pendiente)' })
   @ApiResponse({ status: 400, description: 'Cupo lleno o inscripción cerrada' })
@@ -44,6 +54,7 @@ export class InscripcionesController {
   }
 
   @Patch(':id/estado')
+  @SoloAdmin()
   @ApiOperation({ summary: 'Aceptar o rechazar inscripción (Administrador)' })
   cambiarEstado(
     @Param('id', ParseIntPipe) id: number,
@@ -53,6 +64,7 @@ export class InscripcionesController {
   }
 
   @Delete(':id')
+  @SoloAdmin()
   @ApiOperation({ summary: 'Eliminar inscripción (Administrador)' })
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.inscripcionesService.remove(id);

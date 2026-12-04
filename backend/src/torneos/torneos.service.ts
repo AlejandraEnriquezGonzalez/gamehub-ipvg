@@ -1,10 +1,11 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { QueryFailedError, Repository } from 'typeorm';
 import { CreateTorneoDto } from './dto/create-torneo.dto.js';
 import { FiltroTorneosDto } from './dto/filtro-torneos.dto.js';
 import { UpdateTorneoDto } from './dto/update-torneo.dto.js';
@@ -17,15 +18,27 @@ export class TorneosService {
     private readonly torneosRepository: Repository<Torneo>,
   ) {}
 
-    async create(dto: CreateTorneoDto): Promise<Torneo> {
+  async create(dto: CreateTorneoDto): Promise<Torneo> {
+    const existente = await this.torneosRepository.findOneBy({
+      nombre: dto.nombre.trim(),
+    });
+
+    if (existente) {
+      throw new ConflictException('Ya existe un torneo con ese nombre');
+    }
+
     this.validarFechas(dto.fechaInicio, dto.cierreInscripcion);
+
     const torneo = this.torneosRepository.create({
       ...dto,
+      nombre: dto.nombre.trim(),
       fechaInicio: new Date(dto.fechaInicio),
       cierreInscripcion: new Date(dto.cierreInscripcion),
     });
+
     return this.torneosRepository.save(torneo);
   }
+
   // Búsqueda por texto + filtros combinables (videojuego, estado, modalidad)
   findAll(filtros: FiltroTorneosDto): Promise<Torneo[]> {
     const query = this.torneosRepository.createQueryBuilder('torneo');
@@ -61,7 +74,7 @@ export class TorneosService {
     return torneo;
   }
 
-    async update(id: number, dto: UpdateTorneoDto): Promise<Torneo> {
+  async update(id: number, dto: UpdateTorneoDto): Promise<Torneo> {
     const torneo = await this.findOne(id);
     const { fechaInicio, cierreInscripcion, ...resto } = dto;
     Object.assign(torneo, resto);
@@ -73,7 +86,17 @@ export class TorneosService {
 
   async remove(id: number): Promise<{ mensaje: string }> {
     const torneo = await this.findOne(id);
-    await this.torneosRepository.remove(torneo);
+    try {
+      await this.torneosRepository.remove(torneo);
+    } catch (error) {
+      // La base de datos impide borrar un torneo que tiene datos asociados
+      if (error instanceof QueryFailedError) {
+        throw new ConflictException(
+          'No se puede eliminar un torneo con inscripciones o partidos',
+        );
+      }
+      throw error;
+    }
     return { mensaje: `Torneo ${id} eliminado correctamente` };
   }
 

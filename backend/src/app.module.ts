@@ -11,6 +11,8 @@ import { PartidosModule } from './partidos/partidos.module.js';
 import { ResultadosModule } from './resultados/resultados.module.js';
 import { AuthModule } from './auth/auth.module.js';
 
+import { RankingModule } from './ranking/ranking.module.js';
+
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -38,6 +40,7 @@ import { AuthModule } from './auth/auth.module.js';
     InscripcionesModule,
     PartidosModule,
     ResultadosModule,
+    RankingModule,
     AuthModule,
   ],
 })

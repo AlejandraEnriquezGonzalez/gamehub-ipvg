@@ -1,4 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { InscripcionesController } from './inscripciones.controller.js';
 import { InscripcionesService } from './inscripciones.service.js';
 
@@ -9,7 +10,10 @@ describe('InscripcionesController', () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [InscripcionesController],
       providers: [{ provide: InscripcionesService, useValue: {} }],
-    }).compile();
+    })
+      .overrideGuard(JwtAuthGuard)
+      .useValue({})
+      .compile();
 
     controller = module.get<InscripcionesController>(InscripcionesController);
   });
