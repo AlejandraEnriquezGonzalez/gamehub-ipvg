@@ -10,6 +10,7 @@ import {
   Query,
 } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { SoloAdmin } from '../common/decorators/solo-admin.decorator.js';
 import { CreatePartidoDto } from './dto/create-partido.dto.js';
 import { FiltroPartidosDto } from './dto/filtro-partidos.dto.js';
 import { UpdatePartidoDto } from './dto/update-partido.dto.js';
@@ -21,6 +22,7 @@ export class PartidosController {
   constructor(private readonly partidosService: PartidosService) {}
 
   @Post()
+  @SoloAdmin()
   @ApiOperation({ summary: 'Programar un partido (Administrador)' })
   @ApiResponse({ status: 201, description: 'Partido programado' })
   @ApiResponse({
@@ -46,12 +48,14 @@ export class PartidosController {
   }
 
   @Patch(':id')
+  @SoloAdmin()
   @ApiOperation({ summary: 'Reprogramar o actualizar un partido (Administrador)' })
   update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdatePartidoDto) {
     return this.partidosService.update(id, dto);
   }
 
   @Delete(':id')
+  @SoloAdmin()
   @ApiOperation({ summary: 'Eliminar un partido (Administrador)' })
   @ApiResponse({ status: 409, description: 'El partido ya tiene resultado' })
   remove(@Param('id', ParseIntPipe) id: number) {
